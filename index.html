@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Questions for Keren</title>
+    <style>
+      :root {
+        --linen: #faf0e6;
+        --card: #fffaf4;
+        --chosen: #f1e0d0;
+        --text: #3b2a20;
+        --text-soft: #654f41;
+        --line: #977a66;
+        --button: #855e45;
+        --button-pressed: #6d4b36;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--linen);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        font-size: 1.1875rem;
+        line-height: 1.6;
+      }
+
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 5rem;
+      }
+
+      h1,
+      h2 {
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      h1 {
+        margin: 0 0 1rem;
+        font-size: 2.125rem;
+      }
+
+      h2 {
+        margin: 5rem 0 1.75rem;
+        font-size: 1.625rem;
+      }
+
+      p {
+        margin: 0 0 1rem;
+      }
+
+      fieldset {
+        min-width: 0;
+        margin: 0 0 3rem;
+        padding: 1.75rem 1.25rem;
+        border: 0;
+        border-radius: 1.5rem;
+        background: var(--card);
+      }
+
+      /* A floated legend sits inside the card and not on its edge. */
+      legend {
+        float: left;
+        width: 100%;
+        margin-bottom: 0.5rem;
+        padding: 0;
+        font-size: 1.3125rem;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      legend + * {
+        clear: both;
+      }
+
+      .hint {
+        margin-bottom: 1rem;
+        color: var(--text-soft);
+      }
+
+      .choice {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 0.625rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        cursor: pointer;
+      }
+
+      .choice:has(input:checked) {
+        background: var(--chosen);
+        border-color: var(--button);
+      }
+
+      .choice input {
+        flex: none;
+        width: 1.375rem;
+        height: 1.375rem;
+        margin: 0.25rem 0 0;
+        accent-color: var(--button);
+      }
+
+      .own-words {
+        display: block;
+        margin-top: 1.25rem;
+      }
+
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 6rem;
+        margin-top: 0.5rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        resize: vertical;
+        field-sizing: content;
+      }
+
+      button {
+        min-height: 3rem;
+        border: 0;
+        border-radius: 1rem;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .clear {
+        margin-top: 0.5rem;
+        padding: 0 0.25rem;
+        background: none;
+        color: var(--text-soft);
+        text-decoration: underline;
+      }
+
+      .copy {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        background: var(--button);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .copy:hover,
+      .copy:active {
+        background: var(--button-pressed);
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--button);
+        outline-offset: 3px;
+      }
+
+      .notice {
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+      }
+
+      #status {
+        min-height: 2rem;
+        margin-top: 1rem;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hi Keren, how do your days really work?</h1>
+      <p>
+        These 16 questions are about your life, your studies and the new app.
+        Your answers help Ofri build a calendar that fits you.
+      </p>
+      <p>
+        There are no wrong answers. Skip anything you like. You can write in
+        English or in Hebrew.
+      </p>
+      <p id="saving">
+        Your answers are saved on this device as you go. You can close the page
+        and come back later on the same device.
+      </p>
+      <p id="not-saving" class="notice" hidden>
+        This browser cannot save your answers. Please copy them with the button
+        at the end before you close the page.
+      </p>
+      <noscript>
+        <p class="notice">
+          The questions cannot open here. Please open this page in Safari or
+          Chrome.
+        </p>
+      </noscript>
+
+      <form id="questions" autocomplete="off"></form>
+
+      <section id="send" hidden>
+        <h2>All done?</h2>
+        <p>Copy your answers, then paste them in a message to Ofri.</p>
+        <button type="button" class="copy" id="copy">Copy my answers</button>
+        <p id="status" role="status"></p>
+        <label id="manual" hidden>
+          Your answers
+          <textarea id="manual-text" readonly></textarea>
+        </label>
+      </section>
+    </main>
+
+    <script>
+      // To change a question, edit this list. Keep each `id`: saved answers are stored under it.
+      // `many: true` lets Keren choose more than one answer.
+      const parts = [
+        {
+          title: 'Your days and plans',
+          questions: [
+            {
+              id: 'week',
+              text: 'How do you usually plan your week?',
+              choices: [
+                'I sit down once and plan the whole week',
+                'I plan a day or two ahead',
+                'I decide each day as it comes',
+                'I keep it all in my head',
+              ],
+            },
+            {
+              id: 'today-apps',
+              text: 'Where do you keep your plans and deadlines today?',
+              hint: 'If you use apps, please write their names.',
+              many: true,
+              choices: [
+                'In a calendar app',
+                'In a notes or to-do app',
+                'On the university site',
+                'On paper',
+                'In my head',
+              ],
+            },
+            {
+              id: 'routine',
+              text: 'What do you do on a Thursday morning before university, step by step?',
+              hint: 'For example: coffee, shower, pack the laptop.',
+              choices: [],
+            },
+            {
+              id: 'remember',
+              text: 'What helps you remember a plan in time?',
+              many: true,
+              choices: [
+                'A reminder the day before',
+                'A reminder shortly before I need to leave',
+                'Looking at my calendar in the morning',
+                'Someone telling me',
+                'I remember without help',
+              ],
+            },
+            {
+              id: 'tiring',
+              text: 'What makes you tired of a calendar or to-do app?',
+              many: true,
+              choices: [
+                'Adding something takes too long',
+                'The screen is too full',
+                'Too many reminders',
+                'A long list of things I did not do',
+                'I forget to open it',
+                'Nothing, I like the ones I use',
+              ],
+            },
+          ],
+        },
+        {
+          title: 'Your studies',
+          questions: [
+            {
+              id: 'split',
+              text: 'How do you split a big project or paper into smaller steps?',
+              choices: [
+                'I write a list of steps',
+                'I follow the parts of the paper or project',
+                'I decide what to finish each week',
+                'I keep the steps in my head',
+                'I do not split it, I just start',
+              ],
+            },
+            {
+              id: 'progress',
+              text: 'A project takes many weeks. How do you know how much is left?',
+              choices: [
+                'I check off steps on a list',
+                'I look at the paper or project itself',
+                'I count the days until the deadline',
+                'I go by feeling',
+                'I often do not know',
+              ],
+            },
+            {
+              id: 'group',
+              text: 'When you work in a group, how do you remember who does what?',
+              choices: [
+                'We write it in our group chat',
+                'We keep a shared document or list',
+                'One person keeps track for everyone',
+                'We just talk about it',
+                'I rarely work in a group',
+              ],
+            },
+            {
+              id: 'deadline-moves',
+              text: 'A deadline moves to a new date. What do you do first?',
+              choices: [
+                'I change the date where I wrote it down',
+                'I plan my next steps again',
+                'I tell the people I work with',
+                'I just remember the new date',
+              ],
+            },
+            {
+              id: 'files',
+              text: 'Where do you keep the files and links for a project?',
+              many: true,
+              choices: [
+                'In folders on my computer',
+                'In an online folder, like Google Drive',
+                'In chats or emails',
+                'In a notes app',
+                'In open browser tabs',
+                'All over the place',
+              ],
+            },
+          ],
+        },
+        {
+          title: 'You, Ofri and the new app',
+          questions: [
+            {
+              id: 'sharing',
+              text: 'How would you like to share your plans with Ofri?',
+              hint: 'Plans you make together can always be changed by both of you.',
+              choices: [
+                'We see everything, and each of us changes only our own plans',
+                'We see everything, and both of us can change everything',
+                'We see everything, but I can hide a few private plans',
+                'Ofri sees only the plans I choose to share',
+              ],
+            },
+            {
+              id: 'switch',
+              text: 'When the new app is ready, would you stop using your old ones?',
+              choices: [
+                'Yes, I want everything in one place',
+                'Maybe, after I try it for a while',
+                'No, I want to keep the ones I have',
+              ],
+            },
+            {
+              id: 'device',
+              text: 'Where would you use the app most?',
+              hint: 'Please also write which phone you have.',
+              choices: [
+                'On my phone',
+                'On my computer',
+                'On both, about the same',
+              ],
+            },
+            {
+              id: 'language',
+              text: 'Which language do you want for the buttons and menus?',
+              hint: 'You can always write your own plans in Hebrew or in English. One language is quicker to design and build.',
+              choices: [
+                'English is fine',
+                'Only Hebrew',
+                'Both, so each of us can choose',
+              ],
+            },
+            {
+              id: 'design-tool',
+              text: 'How would you like to design the screens?',
+              hint: 'With Claude, you say what you want to change, and you see it on the screen. You do not write code.',
+              choices: [
+                'I sketch first, then finish the screens with Claude',
+                'I design only in Canva and Adobe apps, and Ofri builds the screens',
+                'I want to try one small screen with Claude first',
+              ],
+            },
+            {
+              id: 'see-first',
+              text: 'What do you want to see first when you open the app?',
+              choices: [
+                'What is happening today',
+                'My whole week',
+                'What I need to do next',
+                'How my big projects are going',
+                'What Ofri and I have planned together',
+              ],
+            },
+          ],
+        },
+      ];
+
+      const STORAGE_KEY = 'juki-questions-keren-first-version';
+      const questions = parts.flatMap((part) => part.questions);
+      const form = document.getElementById('questions');
+      const status = document.getElementById('status');
+      const manual = document.getElementById('manual');
+      const manualText = document.getElementById('manual-text');
+
+      // Answers look like { week: { chosen: ['...'], text: '...' } }.
+      let answers = {};
+      try {
+        answers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        // Saving is blocked or the saved text is broken. save() below shows the notice if needed.
+      }
+
+      function save() {
+        let saved = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+        } catch {
+          saved = false;
+        }
+        document.getElementById('saving').hidden = !saved;
+        document.getElementById('not-saving').hidden = saved;
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+      }
+
+      function buildQuestion(question, number) {
+        const card = element('fieldset');
+        card.append(element('legend', '', `${number}. ${question.text}`));
+
+        const hint = [
+          question.hint,
+          question.many && 'You can choose more than one.',
+        ]
+          .filter(Boolean)
+          .join(' ');
+        if (hint) card.append(element('p', 'hint', hint));
+
+        const saved = answers[question.id] || { chosen: [], text: '' };
+        const inputs = question.choices.map((choice) => {
+          const label = element('label', 'choice');
+          const input = element('input');
+          input.type = question.many ? 'checkbox' : 'radio';
+          input.name = question.id;
+          input.value = choice;
+          input.checked = saved.chosen.includes(choice);
+          label.append(input, element('span', '', choice));
+          card.append(label);
+          return input;
+        });
+
+        const ownWords = element(
+          'label',
+          'own-words',
+          question.choices.length
+            ? 'Something else, or more to say'
+            : 'Your answer',
+        );
+        const text = element('textarea');
+        text.dir = 'auto'; // Hebrew answers run from right to left.
+        text.value = saved.text;
+        ownWords.append(text);
+
+        const clear = element('button', 'clear', 'Clear this answer');
+        clear.type = 'button';
+        card.append(ownWords, clear);
+
+        function update() {
+          const chosen = inputs
+            .filter((input) => input.checked)
+            .map((input) => input.value);
+          const isEmpty = chosen.length === 0 && text.value.trim() === '';
+          if (isEmpty) delete answers[question.id];
+          else answers[question.id] = { chosen, text: text.value };
+          clear.hidden = isEmpty;
+          // A copy made before this change is now out of date.
+          status.textContent = '';
+          manual.hidden = true;
+        }
+
+        card.addEventListener('input', () => {
+          update();
+          save();
+        });
+        clear.addEventListener('click', () => {
+          inputs.forEach((input) => (input.checked = false));
+          text.value = '';
+          update();
+          save();
+          (inputs[0] || text).focus();
+        });
+
+        update();
+        return card;
+      }
+
+      function answersAsText() {
+        const lines = ["Keren's answers"];
+        let number = 0;
+        for (const part of parts) {
+          lines.push('', part.title.toUpperCase());
+          for (const question of part.questions) {
+            number += 1;
+            lines.push('', `${number}. ${question.text}`);
+            const answer = answers[question.id];
+            if (!answer) {
+              lines.push('(skipped)');
+              continue;
+            }
+            answer.chosen.forEach((choice) => lines.push(`- ${choice}`));
+            if (answer.text.trim())
+              lines.push(`In my words: ${answer.text.trim()}`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      async function copyAnswers() {
+        const text = answersAsText();
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch {
+          // Browsers block the clipboard on pages without HTTPS, so try the older way.
+          manual.hidden = false;
+          manualText.value = text;
+          manualText.focus();
+          manualText.setSelectionRange(0, text.length);
+          copied = document.execCommand('copy');
+        }
+        manual.hidden = copied;
+        if (copied) document.getElementById('copy').focus();
+        status.textContent = copied
+          ? 'Copied. Now paste it in a message to Ofri.'
+          : 'Please select the text below and copy it by hand.';
+      }
+
+      let number = 0;
+      for (const part of parts) {
+        const section = element('section');
+        section.append(element('h2', '', part.title));
+        for (const question of part.questions) {
+          number += 1;
+          section.append(buildQuestion(question, number));
+        }
+        form.append(section);
+      }
+
+      form.addEventListener('submit', (event) => event.preventDefault());
+      document.getElementById('copy').addEventListener('click', copyAnswers);
+      document.getElementById('send').hidden = false;
+      save();
+    </script>
+  </body>
+</html>
